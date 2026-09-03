@@ -247,6 +247,14 @@ typedef struct {
 } EFI_TIME_CAPABILITIES;
 
 typedef struct {
+        uint32_t Type;
+        EFI_PHYSICAL_ADDRESS PhysicalStart;
+        uint64_t VirtualStart;
+        uint64_t NumberOfPages;
+        uint64_t Attribute;
+} EFI_MEMORY_DESCRIPTOR;
+
+typedef struct {
         uint64_t Signature;
         uint32_t Revision;
         uint32_t HeaderSize;
@@ -266,7 +274,12 @@ typedef struct {
         EFI_STATUS (EFIAPI *FreePages)(
                         EFI_PHYSICAL_ADDRESS Memory,
                         size_t Pages);
-        void *GetMemoryMap;
+        EFI_STATUS (EFIAPI *GetMemoryMap)(
+                        size_t *MemoryMapSize,
+                        EFI_MEMORY_DESCRIPTOR *MemoryMap,
+                        size_t *MapKey,
+                        size_t *DescriptorSize,
+                        uint32_t *DescriptorVersion);
         EFI_STATUS (EFIAPI *AllocatePool)(
                         EFI_MEMORY_TYPE PoolType,
                         size_t Size,
