@@ -356,6 +356,8 @@ systemd_boot_sources = files(
 stub_sources = files(
         'boot-secret.c',
         'linux.c',
+        'mokvar-parse.c',
+        'mokvar.c',
         'splash.c',
         'stub.c',
 )

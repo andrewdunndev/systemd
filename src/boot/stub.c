@@ -16,6 +16,7 @@
 #include "measure.h"
 #include "measure-smbios.h"
 #include "memory-util.h"
+#include "mokvar.h"
 #include "part-discovery.h"
 #include "pe.h"
 #include "proto/shell-parameters.h"
@@ -1263,6 +1264,11 @@ static EFI_STATUS run(EFI_HANDLE image) {
         /* First load the base device tree, then fix it up using addons - global first, then per-UKI. */
         install_embedded_devicetree(loaded_image, sections, &dt_state);
         install_addon_devicetrees(&dt_state, dt_addons, n_dt_addons, &parameters_measured);
+
+        /* Offer any embedded certificates to the kernel's machine keyring. Deliberately after the
+         * sections have been measured, so that what we install can never differ from what PCR 11
+         * attests. */
+        mokvar_install(loaded_image, sections + UNIFIED_SECTION_MOKKEYS);
 
         /* Generate & find all initrds */
         acquire_previous_initrd(initrds);
