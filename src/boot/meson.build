@@ -9,6 +9,7 @@ libefitest = static_library(
                 'bcd.c',
                 'chid.c',
                 'efi-string.c',
+                'mokvar-parse.c',
         ),
         build_by_default : false,
         include_directories : [
@@ -59,6 +60,10 @@ executables += [
                             test_hwids_section_c,
                 'conditions' : ['ENABLE_BOOTLOADER', 'ENABLE_UKIFY'],
         },
+        efi_test_template + {
+                'sources' : files('test-mokvar.c'),
+                'conditions' : ['ENABLE_BOOTLOADER'],
+        },
         efi_fuzz_template + {
                 'sources' : files('fuzz-bcd.c'),
         },
@@ -70,6 +75,9 @@ executables += [
         },
         efi_fuzz_template + {
                 'sources' : files('fuzz-efi-printf.c'),
+        },
+        efi_fuzz_template + {
+                'sources' : files('fuzz-mokvar.c'),
         },
 ]
 
