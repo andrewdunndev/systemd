@@ -133,7 +133,21 @@
       The section is written by the <option>--mokkeys=</option> option of
       <citerefentry><refentrytitle>ukify</refentrytitle><manvolnum>1</manvolnum></citerefentry>. Like the
       other sections listed here it is covered by the signature over the whole UKI, and is measured into
-      PCR 11.</para></listitem>
+      PCR 11.</para>
+
+      <para>When such a section is present, <command>systemd-stub</command> publishes the certificates to
+      the kernel in the MOK variable configuration table, the same table
+      <ulink url="https://github.com/rhboot/shim">shim</ulink> installs and from which the kernel populates
+      its <literal>.machine</literal> keyring, so that they can be used to check kernel module signatures.
+      This happens only where no such table exists yet: if one is already installed the section is ignored,
+      because overwriting somebody else's table would make everything in it unreachable. Nothing is
+      installed with Secure Boot off either, since the kernel does not consult the table in that
+      case.</para>
+
+      <para>Note that the PCR 11 measurement attests what the UKI carried, not what the kernel ended up
+      trusting: a certificate the kernel's own keyring restrictions reject is placed on the
+      <literal>.platform</literal> keyring instead, with no distinct diagnostic, and the boot
+      continues.</para></listitem>
     </itemizedlist>
 
     <!-- FIXME: how does .dtauto/.hwids matching interact with profiles? -->
