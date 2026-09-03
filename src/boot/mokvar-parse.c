@@ -65,11 +65,18 @@ bool mokvar_signature_lists_validate(
         return true;
 }
 
-/* Validates the whole table and reports its total size. Only MokListRT is walked to signature list depth:
- * the other entries are none of our business, and MokListXRT in particular must be left exactly as
- * found. */
-bool mokvar_table_validate(const uint8_t *table, size_t bound, size_t *ret_total) {
-        size_t off = 0;
+/* Validates the whole table and reports its total size, the offset of the MokListRT entry, and whether the
+ * MokListTrustedRT gate entry is present. Only MokListRT is walked to signature list depth: the other
+ * entries are none of our business, and MokListXRT in particular must be left exactly as found. */
+bool mokvar_table_validate(
+                const uint8_t *table,
+                size_t bound,
+                size_t *ret_total,
+                size_t *ret_moklist_offset,
+                bool *ret_gate_present) {
+
+        size_t off = 0, moklist = SIZE_MAX;
+        bool gate = false;
 
         assert(table);
 
@@ -96,12 +103,20 @@ bool mokvar_table_validate(const uint8_t *table, size_t bound, size_t *ret_total
                 if (e->data_size > bound - off - sizeof(MokVarEntry))
                         return false;
 
-                if (streq8(e->name, "MokListRT") &&
-                    !mokvar_signature_lists_validate(e->data,
-                                                     (size_t) e->data_size,
-                                                     /* ret_n_signatures= */ NULL,
-                                                     /* ret_len= */ NULL))
-                        return false;
+                if (streq8(e->name, "MokListRT")) {
+                        /* A second one would be unreachable, since the kernel takes the first match. */
+                        if (moklist != SIZE_MAX)
+                                return false;
+
+                        moklist = off;
+
+                        if (!mokvar_signature_lists_validate(e->data,
+                                                             (size_t) e->data_size,
+                                                             /* ret_n_signatures= */ NULL,
+                                                             /* ret_len= */ NULL))
+                                return false;
+                } else if (streq8(e->name, "MokListTrustedRT"))
+                        gate = true;
 
                 off += sizeof(MokVarEntry) + (size_t) e->data_size;
         }
@@ -111,6 +126,10 @@ bool mokvar_table_validate(const uint8_t *table, size_t bound, size_t *ret_total
 
         if (ret_total)
                 *ret_total = off;
+        if (ret_moklist_offset)
+                *ret_moklist_offset = moklist;
+        if (ret_gate_present)
+                *ret_gate_present = gate;
 
         return true;
 }

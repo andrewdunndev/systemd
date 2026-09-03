@@ -139,10 +139,14 @@
       the kernel in the MOK variable configuration table, the same table
       <ulink url="https://github.com/rhboot/shim">shim</ulink> installs and from which the kernel populates
       its <literal>.machine</literal> keyring, so that they can be used to check kernel module signatures.
-      This happens only where no such table exists yet: if one is already installed the section is ignored,
-      because overwriting somebody else's table would make everything in it unreachable. Nothing is
-      installed with Secure Boot off either, since the kernel does not consult the table in that
-      case.</para>
+      Where shim has already installed that table, the certificates are appended to its existing
+      <constant>MokListRT</constant> entry; where there is no table, one is created. A certificate the
+      entry already carries is appended again rather than matched, which the kernel tolerates. They are
+      <emphasis>not</emphasis> installed if an existing table has no
+      <constant>MokListTrustedRT</constant> entry, because its absence is how shim records that the
+      operator disabled MOK trust; note that this entry is a global switch the operator set for the keys
+      they enrolled themselves, and is not consent to these particular certificates. Nothing is installed
+      with Secure Boot off either, since the kernel does not consult the table in that case.</para>
 
       <para>Note that the PCR 11 measurement attests what the UKI carried, not what the kernel ended up
       trusting: a certificate the kernel's own keyring restrictions reject is placed on the

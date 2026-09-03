@@ -62,7 +62,11 @@ static bool validate_one_list(uint32_t list_size, uint32_t header_size, uint32_t
 /* The table validator's outputs matter in one case below and nowhere else, so most lines want this
  * shape. */
 static bool table_validates(const uint8_t *table, size_t bound) {
-        return mokvar_table_validate(table, bound, /* ret_total= */ NULL);
+        return mokvar_table_validate(table,
+                                     bound,
+                                     /* ret_total= */ NULL,
+                                     /* ret_moklist_offset= */ NULL,
+                                     /* ret_gate_present= */ NULL);
 }
 
 TEST(signature_lists_accept) {
@@ -138,7 +142,8 @@ TEST(mokvar_table) {
         /* Big enough for the unterminated run at the end of this test. */
         static uint8_t buf[(MOKVAR_ENTRIES_MAX + 2) * sizeof(MokVarEntry)];
         uint8_t list[256];
-        size_t list_size, off = 0, total;
+        size_t list_size, off = 0, total, moklist;
+        bool gate;
 
         list_size = put_list(list, 1);
 
@@ -147,8 +152,10 @@ TEST(mokvar_table) {
         off += put_entry(buf + off, "MokListTrustedRT", (const uint8_t[]) { 1 }, 1);
         off += put_entry(buf + off, "", /* data= */ NULL, 0);
 
-        ASSERT_TRUE(mokvar_table_validate(buf, sizeof(buf), &total));
+        ASSERT_TRUE(mokvar_table_validate(buf, sizeof(buf), &total, &moklist, &gate));
         ASSERT_EQ(total, off);
+        ASSERT_EQ(moklist, 0u);
+        ASSERT_TRUE(gate);
 
         /* The table ends where its terminator says, not where the bound is, so a bound stopping short of
          * the terminator is a rejection rather than a short read. */

@@ -21,8 +21,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         size_t n_signatures, len;
         DO_NOT_OPTIMIZE(mokvar_signature_lists_validate(p, size, &n_signatures, &len));
 
-        size_t total;
-        DO_NOT_OPTIMIZE(mokvar_table_validate(p, size, &total));
+        size_t total, moklist;
+        bool gate;
+        DO_NOT_OPTIMIZE(mokvar_table_validate(p, size, &total, &moklist, &gate));
 
         return 0;
 }

@@ -31,4 +31,9 @@ bool mokvar_signature_lists_validate(
                 size_t *ret_n_signatures,
                 size_t *ret_len);
 
-bool mokvar_table_validate(const uint8_t *table, size_t bound, size_t *ret_total);
+bool mokvar_table_validate(
+                const uint8_t *table,
+                size_t bound,
+                size_t *ret_total,
+                size_t *ret_moklist_offset,
+                bool *ret_gate_present);
